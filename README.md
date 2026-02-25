@@ -24,9 +24,64 @@ GOOGLE_API_KEY=your_api_key_here
 
 ## Usage
 
-Run the orchestrator:
+### Running in Terminal (CLI Mode)
+
+Run the interactive command-line interface:
 ```bash
 python main.py
+```
+
+This starts an interactive session where you can type commands directly. Type `exit`, `quit`, or press `Ctrl+C` to stop.
+
+### Running Tests
+
+Run the automated test suite:
+```bash
+python test_orchestrator.py
+```
+
+This executes predefined test cases and displays results with performance metrics.
+
+### Running as Web Server
+
+To run the orchestrator as a web API, you'll need to create a web server wrapper. Here's a simple example using Flask:
+
+1. Install Flask:
+```bash
+pip install flask
+```
+
+2. Create `web_server.py`:
+```python
+from flask import Flask, request, jsonify
+import asyncio
+from ac_orchestrator import orchestrate_ac_control
+
+app = Flask(__name__)
+
+@app.route('/control', methods=['POST'])
+def control():
+    data = request.json
+    user_input = data.get('command', '')
+    user_id = data.get('user_id', 'web_user')
+    
+    result = asyncio.run(orchestrate_ac_control(user_input, user_id))
+    return jsonify(result)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
+```
+
+3. Run the web server:
+```bash
+python web_server.py
+```
+
+4. Test with curl or Postman:
+```bash
+curl -X POST http://localhost:5000/control \
+  -H "Content-Type: application/json" \
+  -d '{"command": "Turn on the AC", "user_id": "user123"}'
 ```
 
 ### Example Commands
